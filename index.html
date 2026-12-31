@@ -105,6 +105,10 @@ mark{background:var(--mk);color:inherit;border-radius:3px}
 .img{display:block;width:240px;max-width:100%;height:240px;object-fit:cover;border-radius:8px;background:var(--ln);margin:2px 0 4px;cursor:zoom-in}
 .vid{display:block;width:260px;max-width:100%;border-radius:8px;margin:2px 0 4px}
 audio{display:block;width:260px;max-width:100%;margin:2px 0 4px}
+.au{margin:2px 0 4px;white-space:normal}
+.spd{display:flex;gap:6px;margin-top:4px}
+.spd button{min-height:44px;min-width:58px;border:1px solid var(--ln);border-radius:22px;background:none;font-size:14px;font-weight:600;color:var(--mute);padding:0 10px}
+.spd button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .att{display:flex;align-items:center;gap:8px;min-height:44px;margin:2px 0 4px;padding:6px 10px;border:0;border-radius:8px;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07));text-align:start;font-size:14px;text-decoration:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
 .att svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .att.off,.omit{color:var(--mute);font-style:italic;font-size:14px}
@@ -180,6 +184,7 @@ button.d{color:var(--ink);font-weight:600}
    <li><b>WhatsApp на iPhone:</b> откройте чат → нажмите на имя вверху → «Экспорт чата» → «Без медиафайлов» или «Прикрепить медиафайлы» → «Сохранить в Файлы». Затем здесь «Открыть экспорт» и выберите zip-архив.</li>
    <li><b>WhatsApp на Android:</b> меню чата ⋮ → «Ещё» → «Экспорт чата».</li>
    <li><b>Telegram:</b> экспорт есть только в Telegram Desktop: меню чата → «Экспорт истории чата» → формат JSON. Откройте result.json или заархивируйте папку экспорта в zip, чтобы видеть фото.</li>
+   <li>Голосовые и видео можно слушать на скорости 1×, 1,5× или 2× — выбор запоминается. Голосовые WhatsApp (.opus) Safari сам не воспроизводит, поэтому страница переводит их в обычный звук; для этого нужен интернет.</li>
    <li>Архив с медиа на сотни мегабайт открывается, но при первом просмотре фото и видео достаются из него по одному. Если телефон тормозит, экспортируйте без медиафайлов.</li>
   </ul>
   <p class="note">Файл читается прямо в браузере, страница никуда его не загружает. На устройстве сохраняется только текст переписки; фото и видео видны, пока открыт сам архив.</p>
@@ -367,7 +372,7 @@ async function zipBlob(file,en,type=''){
 
 let C=null,M=[],N=0,ME='',GROUP=false,P=[],DAYS=new Map(),LOW=null;
 let A=0,B=0,TOPI=0,HQ='',R=[],RC=-1,RLIM=300,calFor=null,bt=0,tick=false,st=0;
-const URLS=new Map(),CH=120,MAX=480;
+const URLS=new Map(),WAVS=new Map(),CH=120,MAX=480;
 
 /* storage: one viewer's convenience, everything in try/catch */
 let dbp=null;
@@ -420,8 +425,8 @@ async function openFile(file){
 
 /* chat setup */
 function setChat(c){
-  for(const u of URLS.values())u.then(x=>URL.revokeObjectURL(x)).catch(()=>{});
-  URLS.clear();
+  for(const u of[...URLS.values(),...WAVS.values()])u.then(x=>URL.revokeObjectURL(x)).catch(()=>{});
+  URLS.clear();WAVS.clear();
   C=c;M=c.msgs;N=M.length;LOW=null;R=[];RC=-1;HQ='';calFor=null;
   const cnt=new Map();
   for(const m of M)if(!m.s&&!m.it)cnt.set(m.f,(cnt.get(m.f)||0)+1);
@@ -533,17 +538,78 @@ feed.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFra
 down.onclick=()=>showEnd();
 badge.onclick=()=>openCal(M[TOPI]);
 
+/* audio and video: speed 1x / 1.5x / 2x, Opus voice notes decoded when Safari can't play them */
+const RATES=[1,1.5,2];
+let RATE=+lsGet('cr-rate')||1;if(!RATES.includes(RATE))RATE=1;
+const setRate=m=>{try{m.defaultPlaybackRate=RATE;m.playbackRate=RATE;m.preservesPitch=true}catch(e){}};
+const speedRow=()=>`<div class="spd" role="group" aria-label="Скорость воспроизведения">${RATES.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===RATE}">${String(r).replace('.',',')}×</button>`).join('')}</div>`;
+const OPUS=/^(opus|ogg|oga)$/;
+let decP=null;
+function loadDec(){
+  return decP||=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/ogg-opus-decoder@1.7.5/dist/ogg-opus-decoder.min.js';
+    s.onload=()=>{const g=self['ogg-opus-decoder'];g&&g.OggOpusDecoder?res(g.OggOpusDecoder):(decP=null,rej(new Error('Не удалось загрузить декодер голосовых')))};
+    s.onerror=()=>{decP=null;rej(new Error('Для голосовых нужен интернет: декодер загружается один раз'))};
+    document.head.append(s);
+  });
+}
+function wav(ch,sr){
+  const n=ch[0].length,c=ch.length,v=new DataView(new ArrayBuffer(44+n*c*2));
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*c*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,c,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*c*2,true);v.setUint16(32,c*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*c*2,true);
+  let o=44;for(let i=0;i<n;i++)for(let j=0;j<c;j++){const s=Math.max(-1,Math.min(1,ch[j][i]));v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}
+  return new Blob([v.buffer],{type:'audio/wav'});
+}
+function opusURL(k){
+  if(WAVS.has(k))return WAVS.get(k);
+  const p=(async()=>{
+    const OD=await loadDec(),en=mediaEntry(k);
+    const data=new Uint8Array(await(await zipBlob(C.file,en)).arrayBuffer());
+    const d=new OD();await d.ready;
+    try{const r=await d.decodeFile(data);if(!r.samplesDecoded)throw new Error('Не удалось прочитать голосовое');return URL.createObjectURL(wav(r.channelData,r.sampleRate))}
+    finally{d.free()}
+  })();
+  p.catch(()=>WAVS.delete(k));WAVS.set(k,p);return p;
+}
+async function playMedia(at,k,kind){
+  at.disabled=true;
+  try{
+    let u=await getURL(k);
+    const conv=kind==='audio'&&OPUS.test(ext(k))&&!document.createElement('audio').canPlayType('audio/ogg; codecs="opus"');
+    if(conv){at.lastChild.textContent='Готовлю голосовое…';u=await opusURL(k)}
+    const w=document.createElement('div');w.className='au';
+    const m=document.createElement(kind);m.controls=true;m.preload='metadata';
+    if(kind==='video'){m.className='vid';m.playsInline=true}
+    for(const ev of['loadedmetadata','play'])m.addEventListener(ev,()=>setRate(m));
+    let tried=conv;
+    m.addEventListener('error',async()=>{
+      if(kind!=='audio'||tried||!OPUS.test(ext(k)))return toast('Этот формат здесь не воспроизводится');
+      tried=true;try{m.src=await opusURL(k);setRate(m)}catch(e){toast(e.message)}
+    });
+    setRate(m);m.src=u;
+    w.append(m);w.insertAdjacentHTML('beforeend',speedRow());
+    at.replaceWith(w);
+    m.play().catch(()=>{});
+  }catch(e){at.disabled=false;toast(e&&e.message?e.message:'Не удалось достать файл из архива')}
+}
 list.addEventListener('click',e=>{
+  const sp=e.target.closest('.spd button');
+  if(sp){
+    RATE=+sp.dataset.r;lsSet('cr-rate',String(RATE));
+    for(const b of list.querySelectorAll('.spd button'))b.setAttribute('aria-pressed',String(+b.dataset.r===RATE));
+    for(const m of list.querySelectorAll('audio,video'))setRate(m);
+    return;
+  }
   const im=e.target.closest('img.img');
   if(im&&im.src){const v=$('#view');v.querySelector('img').src=im.src;v.hidden=false;return}
   const at=e.target.closest('button.att');if(!at)return;
-  const k=at.dataset.k,t=at.dataset.t;at.disabled=true;
-  getURL(k).then(u=>{let el;
-    if(t==='Видео'){el=document.createElement('video');el.className='vid';el.controls=true;el.playsInline=true;el.src=u}
-    else if(t==='Аудио'){el=document.createElement('audio');el.controls=true;el.src=u;el.onerror=()=>toast('Safari не воспроизводит этот формат аудио')}
-    else{el=document.createElement('a');el.className='att';el.href=u;el.target='_blank';el.rel='noopener';el.textContent='Открыть '+k}
-    at.replaceWith(el);
-  }).catch(()=>{at.disabled=false;toast('Не удалось достать файл из архива')});
+  const k=at.dataset.k,t=at.dataset.t;
+  if(t==='Видео'||t==='Аудио'){playMedia(at,k,t==='Видео'?'video':'audio');return}
+  at.disabled=true;
+  getURL(k).then(u=>{const el=document.createElement('a');el.className='att';el.href=u;el.target='_blank';el.rel='noopener';el.textContent='Открыть '+k;at.replaceWith(el)})
+    .catch(()=>{at.disabled=false;toast('Не удалось достать файл из архива')});
 });
 $('#view').onclick=()=>{$('#view').hidden=true};
 
