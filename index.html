@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Читалка экспорта чата</title>
+<meta name="claude:search" content="Читалка экспорта переписки: открывает архив чата WhatsApp (.zip или .txt) или Telegram (result.json) прямо в браузере и показывает сообщения пузырями, как в мессенджере. Есть поиск по тексту, фильтры по автору и датам, календарь активности по дням и сохранение чатов на устройстве. Похоже на просмотрщик архива чата или офлайн-читалку переписки.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Читалка">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e3d6,#0c161d);--hd:light-dark(#173a52,#0f2534);--ink:light-dark(#15222b,#e5ecf0);--mute:light-dark(#5b6870,#93a5b0);--they:light-dark(#fff,#1a2a35);--me:light-dark(#d3e7ff,#1d4567);--acc:#d24a20;--lnk:light-dark(#b23c15,#ff9a78);--mk:light-dark(#ffd0bf,#7d3119);--sh:light-dark(#f8f5ef,#101d26);--ln:light-dark(#ddd5c6,#233440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,-apple-system,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;border-radius:22px;color:inherit;padding:0}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--acc);color:#fff;font-weight:600;flex:none}
+.lnk{min-height:44px;padding:0 8px;border:0;background:none;color:var(--lnk);font-weight:600}
+header{background:var(--hd);color:#fff;display:flex;align-items:center;gap:2px;padding:6px 4px;min-height:56px;flex:none}
+.tt{flex:1;padding:0 6px;line-height:1.25}
+.tt b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt span{display:block;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hm{flex:1;display:flex;align-items:center;gap:2px}
+.sx{display:none;flex:1;align-items:center;gap:2px;margin:0}
+.srch .hm{display:none}.srch .sx{display:flex}
+#q{flex:1;height:40px;border:0;border-radius:20px;padding:0 14px;font-size:16px;background:rgba(255,255,255,.15);color:#fff;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:rgba(255,255,255,.72)}
+</style>
+<header id="top">
+ <div class="hm">
+  <button class="ib" id="bChats" type="button" aria-label="Чаты и настройки"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h11"/></svg></button>
+  <div class="tt"><b id="ttl">Чат</b><span id="sub"></span></div>
+  <button class="ib" id="bSearch" type="button" aria-label="Поиск"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+  <button class="ib" id="bCal" type="button" aria-label="Календарь"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+ </div>
+ <form class="sx" id="sform">
+  <button class="ib" id="bBack" type="button" aria-label="Закрыть поиск"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <input id="q" type="search" placeholder="Поиск по сообщениям" autocomplete="off" enterkeyhint="search" aria-label="Поиск по сообщениям">
+  <button class="ib" id="bFilt" type="button" aria-label="Фильтры по автору и датам" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+ </form>
+</header>
+
+<style>
+.bar2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;background:var(--sh);border-bottom:1px solid var(--ln);flex:none}
+.bar2 select,.bar2 input{height:40px;border:1px solid var(--ln);border-radius:10px;background:var(--they);padding:0 8px;font-size:16px}
+.bar2 label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+#navc{flex:1;font-size:15px}
+#demo{background:light-dark(#ffe9df,#2c1911)}
+#demo{flex-wrap:nowrap;padding:6px 8px 6px 12px}
+#demo p{margin:0;flex:1;font-size:14px;line-height:1.3}
+#demo .btn{min-height:44px;padding:0 14px;font-size:15px}
+</style>
+<div class="bar2" id="filt" hidden>
+ <label>Автор <select id="fs"><option value="">Все</option></select></label>
+ <label>С <input id="fa" type="date"></label>
+ <label>по <input id="fb" type="date"></label>
+ <button class="lnk" id="fReset" type="button">Сбросить</button>
+</div>
+<div class="bar2" id="nav" hidden>
+ <span id="navc"></span>
+ <button class="ib" id="nUp" type="button" aria-label="Более раннее совпадение"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+ <button class="ib" id="nDn" type="button" aria-label="Более позднее совпадение"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+ <button class="lnk" id="nList" type="button">Список</button>
+</div>
+<div class="bar2" id="demo" hidden>
+ <p>Это пример. Откройте свой экспорт: .zip или .txt из WhatsApp, .json из Telegram.</p>
+ <button class="btn" id="bOpen1" type="button">Открыть экспорт</button>
+</div>
+
+<style>
+#wrap{flex:1;position:relative}
+#feed{position:absolute;inset:0;overflow-y:auto;padding:6px 10px 20px;overscroll-behavior:contain}
+#list{max-width:900px;margin:0 auto}
+.day{text-align:center;margin:14px 0 8px}
+.day span{display:inline-block;background:var(--they);color:var(--mute);font-size:13px;padding:4px 12px;border-radius:10px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.sys{text-align:center;margin:10px auto;max-width:86%;width:fit-content;font-size:13px;color:var(--mute);background:light-dark(#fbf0cf,#26271b);padding:6px 12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m{display:flex;margin-top:3px}.m.first{margin-top:10px}.m.me{justify-content:flex-end}
+.b{position:relative;max-width:min(84%,560px);background:var(--they);padding:6px 10px 7px;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.1);white-space:pre-wrap;overflow-wrap:anywhere}
+.me .b{background:var(--me)}.first.they .b{border-top-left-radius:4px}.first.me .b{border-top-right-radius:4px}
+.nm{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{display:inline-block;width:46px}
+.tm{position:absolute;right:9px;bottom:5px;font-size:13px;line-height:1;color:var(--mute)}
+.it{font-style:italic;color:var(--mute)}
+.b a{color:light-dark(#0b5cad,#8cc4ff)}
+mark{background:var(--mk);color:inherit;border-radius:3px}
+.hl .b,.sys.hl{animation:hl 1.8s}
+@keyframes hl{0%,45%{box-shadow:0 0 0 3px var(--acc)}}
+.img{display:block;width:240px;max-width:100%;height:240px;object-fit:cover;border-radius:8px;background:var(--ln);margin:2px 0 4px;cursor:zoom-in}
+.vid{display:block;width:260px;max-width:100%;border-radius:8px;margin:2px 0 4px}
+audio{display:block;width:260px;max-width:100%;margin:2px 0 4px}
+.att{display:flex;align-items:center;gap:8px;min-height:44px;margin:2px 0 4px;padding:6px 10px;border:0;border-radius:8px;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07));text-align:start;font-size:14px;text-decoration:none;color:inherit;white-space:normal;overflow-wrap:anywhere}
+.att svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.att.off,.omit{color:var(--mute);font-style:italic;font-size:14px}
+#badge{position:absolute;top:8px;left:50%;transform:translateX(-50%);border:0;border-radius:12px;padding:5px 14px;font-size:13px;font-weight:600;background:var(--they);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+#badge.on{opacity:1;pointer-events:auto}
+#down{position:absolute;right:12px;bottom:14px;background:var(--they);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#res{position:absolute;inset:0;background:var(--sh);overflow-y:auto;padding-bottom:24px}
+#rcount{padding:10px 14px;font-size:14px;color:var(--mute);max-width:900px;margin:0 auto}
+#rl{max-width:900px;margin:0 auto}
+.ri{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--ln);background:none;padding:10px 14px;min-height:44px}
+.rh{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.rh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rh span{color:var(--mute);flex:none}
+.rx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+.more{display:block;margin:14px auto}
+</style>
+<div id="wrap">
+ <div id="feed"><div id="list"></div></div>
+ <button id="badge" type="button" aria-label="Открыть календарь"></button>
+ <button id="down" class="ib" type="button" aria-label="К последним сообщениям" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+ <div id="res" hidden><div id="rcount"></div><div id="rl"></div></div>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:var(--sh);display:flex;flex-direction:column;z-index:5}
+.sbody{flex:1;overflow-y:auto;padding:12px 16px 40px}
+.sbody>*{max-width:680px;margin-left:auto;margin-right:auto}
+.sbody h2{font-size:20px;margin:26px auto 10px}
+.mel{display:block;font-size:14px;color:var(--mute);margin:6px auto}
+.jump{margin:0;flex-wrap:nowrap}.jump input{flex:1;height:44px}.jump label{flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input,#me{flex:1 1 160px;height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--they);padding:0 10px;font-size:16px}
+#me{display:block;width:100%}
+.kp{display:flex;gap:24px;flex-wrap:wrap;margin:18px auto 6px}
+.kp div{font-size:14px;color:var(--mute)}.kp b{display:block;font-size:26px;color:var(--ink);line-height:1.15}
+.st{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px;margin-top:10px}
+.st span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st i{display:block;height:12px;border-radius:6px;background:var(--acc)}
+.mo h3{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;margin:24px 0 8px}
+.mo h3 span{color:var(--mute);font-weight:500;font-size:14px}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.g small{text-align:center;font-size:13px;color:var(--mute)}
+.d{height:42px;display:grid;place-items:center;border-radius:9px;font-size:14px;border:0;background:none;color:var(--mute);padding:0;font-style:normal}
+button.d{color:var(--ink);font-weight:600}
+.l1{background:light-dark(#fde3d9,#3a2018)!important}.l2{background:light-dark(#f9c1ad,#5a2a1a)!important}.l3{background:light-dark(#f2957a,#86361d)!important}
+.l4{background:light-dark(#e56a48,#b4451f)!important;color:#fff!important}.l5{background:light-dark(#c13e17,#e8673f)!important;color:#fff!important}
+.ch{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ln)}
+.ch .o{flex:1;text-align:start;border:0;background:none;padding:10px 0;min-height:52px}
+.ch .o b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch .o span{font-size:14px;color:var(--mute)}
+.ch .cur{color:var(--lnk);font-size:13px;font-weight:600}
+.help{padding-left:20px}.help li{margin-bottom:10px}
+.note{font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px}
+</style>
+<div class="sheet" id="cal" hidden>
+ <header><button class="ib" type="button" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="tt"><b>Календарь</b><span>Нажмите на день, чтобы открыть переписку</span></div></header>
+ <form class="bar2 jump" id="jform"><label for="jd">К дате</label><input id="jd" type="date"><button class="btn">Перейти</button></form>
+ <div class="sbody">
+  <div id="stats"></div>
+  <div id="months"></div>
+ </div>
+</div>
+<div class="sheet" id="chats" hidden>
+ <header><button class="ib" type="button" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="tt"><b>Чаты</b><span>Сохраняются только на этом устройстве</span></div></header>
+ <div class="sbody">
+  <div class="row"><button class="btn" id="bOpen2" type="button">Открыть экспорт</button></div>
+  <input id="file" type="file" accept=".zip,.txt,.json,application/zip,text/plain,application/json" hidden>
+  <label class="mel" for="me">Я в этом чате — мои сообщения справа</label>
+  <select id="me"></select>
+  <h2>Сохранённые</h2>
+  <div id="saved"></div>
+  <h2>Как получить экспорт</h2>
+  <ul class="help">
+   <li><b>WhatsApp на iPhone:</b> откройте чат → нажмите на имя вверху → «Экспорт чата» → «Без медиафайлов» или «Прикрепить медиафайлы» → «Сохранить в Файлы». Затем здесь «Открыть экспорт» и выберите zip-архив.</li>
+   <li><b>WhatsApp на Android:</b> меню чата ⋮ → «Ещё» → «Экспорт чата».</li>
+   <li><b>Telegram:</b> экспорт есть только в Telegram Desktop: меню чата → «Экспорт истории чата» → формат JSON. Откройте result.json или заархивируйте папку экспорта в zip, чтобы видеть фото.</li>
+   <li>Архив с медиа на сотни мегабайт открывается, но при первом просмотре фото и видео достаются из него по одному. Если телефон тормозит, экспортируйте без медиафайлов.</li>
+  </ul>
+  <p class="note">Файл читается прямо в браузере, страница никуда его не загружает. На устройстве сохраняется только текст переписки; фото и видео видны, пока открыт сам архив.</p>
+ </div>
+</div>
+
+<style>
+#view{position:fixed;inset:0;background:#000;z-index:8;display:grid;place-items:center;cursor:zoom-out}
+#view img{max-width:100%;max-height:100%;object-fit:contain}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:9;color:#fff;font-weight:600;padding:24px;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1c1c;color:#fff;padding:12px 16px;border-radius:12px;z-index:10;width:max-content;max-width:90%;font-size:15px}
+</style>
+<div id="view" hidden><img alt="Фото из переписки"></div>
+<div id="busy" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script type="text/plain" id="sample">12.10.2026, 19:02 - Сообщения и звонки защищены сквозным шифрованием. Никто вне этого чата не может их прочитать.
+12.10.2026, 19:04 - Марина: Привет! Ты уже смотрел билеты на январь?
+12.10.2026, 19:06 - Сергей: Привет. Смотрел, на 3 января есть нормальный вариант
+12.10.2026, 19:06 - Сергей: Вылет утром, без пересадок
+12.10.2026, 19:09 - Марина: Отлично, кидай ссылку
+12.10.2026, 19:11 - Сергей: https://example.com/flights/0301
+12.10.2026, 19:15 - Марина: Беру. Жильё на тебе?
+12.10.2026, 19:16 - Сергей: Да, посмотрю квартиру поближе к пляжу
+27.10.2026, 08:31 - Марина: Доброе утро! Нашёл квартиру?
+27.10.2026, 09:02 - Сергей: Нашёл две, вечером скину
+27.10.2026, 21:40 - Сергей: Первая: пять минут до моря, но без кондиционера
+Вторая: подальше, зато с балконом и кухней
+Мне больше нравится вторая
+27.10.2026, 21:44 - Марина: Вторая, однозначно
+27.10.2026, 21:45 - Марина: Бронируй, я переведу половину
+14.11.2026, 13:20 - Сергей: <Без медиафайлов>
+14.11.2026, 13:21 - Сергей: Вот так выглядит балкон
+14.11.2026, 13:25 - Марина: Красота
+02.12.2026, 18:05 - Марина: Не забудь про страховку
+02.12.2026, 18:30 - Сергей: Оформил сегодня, полис скину на почту
+02.12.2026, 18:31 - Марина: Спасибо!
+20.12.2026, 10:12 - Марина: Список, что взять:
+- зарядки
+- крем от солнца
+- аптечка
+- адаптер для розеток
+20.12.2026, 10:15 - Сергей: Адаптер у меня есть, второй не нужен
+20.12.2026, 10:16 - Марина: Ок, вычёркиваю
+29.12.2026, 22:47 - Сергей: Такси в аэропорт заказал на 5:30
+29.12.2026, 22:48 - Марина: Рано, но ладно
+30.12.2026, 09:00 - Марина: Во сколько встречаемся третьего?
+30.12.2026, 09:03 - Сергей: В 5:15 у подъезда
+30.12.2026, 23:58 - Марина: С наступающим!
+30.12.2026, 23:59 - Сергей: И тебя! До встречи в аэропорту</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const feed=$('#feed'),list=$('#list'),badge=$('#badge'),down=$('#down'),body=document.body;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/ё/g,'е');
+const pad=n=>String(n).padStart(2,'0');
+const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
+const dk=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const fDay=new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',year:'numeric'});
+const fWd=new Intl.DateTimeFormat('ru',{weekday:'long'});
+const fMon=new Intl.DateTimeFormat('ru',{month:'long',year:'numeric'});
+const noG=s=>s.replace(/\s?г\.?$/,'');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const dayLabel=t=>{const k=dk(t);if(k===dk(Date.now()))return'Сегодня';if(k===dk(Date.now()-864e5))return'Вчера';return noG(fDay.format(t))+', '+fWd.format(t)};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dmy=t=>{const d=new Date(t);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
+const dayStart=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const isoDay=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ext=n=>(String(n).split('.').pop()||'').toLowerCase();
+const size=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' МБ':Math.max(1,Math.round(b/1024))+' КБ';
+const IMG=new Set(['jpg','jpeg','png','webp','gif','heic']),VID=new Set(['mp4','mov','m4v','3gp']),AUD=new Set(['opus','ogg','m4a','mp3','aac','wav','amr']);
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime','3gp':'video/3gpp',opus:'audio/ogg',ogg:'audio/ogg',m4a:'audio/mp4',mp3:'audio/mpeg',aac:'audio/aac',wav:'audio/wav',pdf:'application/pdf',txt:'text/plain'};
+const CLIP='<svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>';
+
+/*PARSER*/
+const HDR=/^[\u200e\u200f]?\[?(\d{1,4})[.\/-](\d{1,2})[.\/-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?:[\s\u202f\u00a0]?([AaPp])\.?\s?[Mm]\.?)?\]?(?:\s[-–]\s|\s)/;
+const ATT1=/<[^<>]*?:\s*([^<>]+?\.[A-Za-z0-9]{2,5})>/;
+const ATT2=/^([\w\-. ()]+?\.[A-Za-z0-9]{2,5})\s+\([^()]{3,40}\)$/;
+const OMIT=/omitted|отсутствует|omitid[oa]|ocult[oa]|excluíd|weggelassen/i;
+const clean=s=>s.replace(/[\u200e\u200f\u202a-\u202e]/g,'').replace(/^~[\s\u202f]*/,'').trim();
+function parseWA(text){
+  text=text.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');
+  const lines=text.split('\n'),H=new Array(lines.length);
+  let ymd=0,dmy1=0,mdy1=0,ampm=0,slash=0;
+  for(let i=0;i<lines.length;i++){
+    const m=HDR.exec(lines[i]);if(!m)continue;
+    H[i]=m;const a=+m[1],b=+m[2];
+    if(m[1].length===4)ymd++;else if(a>12)dmy1++;else if(b>12)mdy1++;
+    if(m[7])ampm++;if(m[0].includes('/'))slash++;
+  }
+  const order=ymd>dmy1+mdy1?'ymd':dmy1?'dmy':mdy1?'mdy':(ampm&&slash)?'mdy':'dmy';
+  const out=[];let cur=null;
+  for(let i=0;i<lines.length;i++){
+    const h=H[i];let t=NaN;
+    if(h){
+      const a=+h[1],b=+h[2],c=+h[3];let y,mo,d;
+      if(order==='ymd'){y=a;mo=b;d=c}else if(order==='mdy'){mo=a;d=b;y=c}else{d=a;mo=b;y=c}
+      if(y<100)y+=2000;
+      let hh=+h[4];if(h[7]){hh%=12;if(/p/i.test(h[7]))hh+=12}
+      if(mo>=1&&mo<=12&&d>=1&&d<=31&&hh<24)t=new Date(y,mo-1,d,hh,+h[5],+(h[6]||0)).getTime();
+    }
+    if(isNaN(t)){if(cur)cur.x+='\n'+lines[i];continue}
+    const rest=lines[i].slice(h[0].length),k=rest.indexOf(': ');
+    cur=k>0&&k<80?{t,f:clean(rest.slice(0,k)),x:rest.slice(k+2)}:{t,f:'',x:rest,s:1};
+    out.push(cur);
+  }
+  for(const m of out){
+    if(m.s){m.x=m.x.replace(/^[\u200e\u200f]+/,'').trim();continue}
+    let x=m.x;const lead=/^[\u200e\u200f]/.test(x);x=x.replace(/^[\u200e\u200f]+/,'');
+    const nl=x.indexOf('\n'),first=nl<0?x:x.slice(0,nl),restx=nl<0?'':x.slice(nl+1);
+    let r;
+    if((r=ATT1.exec(first))){m.m=clean(r[1]);x=(first.replace(r[0],'').trim()+(restx?'\n'+restx:'')).trim()}
+    else if((r=ATT2.exec(first))){m.m=r[1].trim();x=restx}
+    else if(/^<[^<>]{3,40}>$/.test(first.trim())||(lead&&first.length<50&&OMIT.test(first))){m.o=1;x=restx}
+    else if(lead)m.it=1;
+    m.x=x.replace(/\s+$/,'');
+  }
+  return out;
+}
+function parseTG(o){
+  const out=[];
+  for(const m of o.messages||[]){
+    const d=/(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)/.exec(m.date||'');if(!d)continue;
+    const t=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5],+d[6]).getTime();
+    const x=Array.isArray(m.text)?m.text.map(e=>typeof e==='string'?e:(e&&e.text)||'').join(''):String(m.text||'');
+    if(m.type==='service'){out.push({t,f:'',x:[m.actor,x||String(m.action||'').replace(/_/g,' ')].filter(Boolean).join(': '),s:1});continue}
+    const r={t,f:String(m.from||'Удалённый аккаунт'),x};
+    if(m.forwarded_from)r.x='Переслано от '+m.forwarded_from+(x?'\n'+x:'');
+    const md=m.photo||m.file;
+    if(md&&!/^\(/.test(md))r.m=md;else if(md)r.o=1;
+    out.push(r);
+  }
+  return out;
+}
+/*/PARSER*/
+
+/*ZIP*/
+async function zipOpen(file){
+  const len=file.size,tail=Math.min(len,65536+22);
+  const v=new DataView(await file.slice(len-tail).arrayBuffer());
+  let e=-1;for(let i=tail-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('Файл не похож на zip-архив');
+  let cnt=v.getUint16(e+10,true),cs=v.getUint32(e+12,true),co=v.getUint32(e+16,true);
+  if((cnt===0xffff||cs===0xffffffff||co===0xffffffff)&&e>=20&&v.getUint32(e-20,true)===0x07064b50){
+    const zo=Number(v.getBigUint64(e-12,true));
+    const z=new DataView(await file.slice(zo,zo+56).arrayBuffer());
+    if(z.getUint32(0,true)===0x06064b50){cs=Number(z.getBigUint64(40,true));co=Number(z.getBigUint64(48,true))}
+  }
+  const cd=new DataView(await file.slice(co,co+cs).arrayBuffer()),td=new TextDecoder(),out=[];
+  let p=0;
+  while(p+46<=cd.byteLength&&cd.getUint32(p,true)===0x02014b50){
+    const method=cd.getUint16(p+10,true),nl=cd.getUint16(p+28,true),el=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);
+    let csz=cd.getUint32(p+20,true),usz=cd.getUint32(p+24,true),off=cd.getUint32(p+42,true);
+    const name=td.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+    let q=p+46+nl;const qe=q+el;
+    while(q+4<=qe){
+      const id=cd.getUint16(q,true),sz=cd.getUint16(q+2,true);
+      if(id===1){let r=q+4;
+        if(usz===0xffffffff){usz=Number(cd.getBigUint64(r,true));r+=8}
+        if(csz===0xffffffff){csz=Number(cd.getBigUint64(r,true));r+=8}
+        if(off===0xffffffff)off=Number(cd.getBigUint64(r,true));}
+      q+=4+sz;
+    }
+    if(!name.endsWith('/')&&!/(^|\/)__MACOSX\//.test(name))out.push({name,method,cs:csz,us:usz,off});
+    p+=46+nl+el+cl;
+  }
+  return out;
+}
+async function zipBlob(file,en,type=''){
+  const h=new DataView(await file.slice(en.off,en.off+30).arrayBuffer());
+  if(h.getUint32(0,true)!==0x04034b50)throw new Error('Повреждённый архив');
+  const start=en.off+30+h.getUint16(26,true)+h.getUint16(28,true);
+  const raw=file.slice(start,start+en.cs);
+  if(en.method===0)return raw.slice(0,raw.size,type);
+  if(en.method===8){
+    if(!self.DecompressionStream)throw new Error('Этот браузер не умеет распаковывать zip. Обновите iOS до 16.4 или новее.');
+    const b=await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    return type?new Blob([b],{type}):b;
+  }
+  throw new Error('Неизвестный способ сжатия в архиве');
+}
+/*/ZIP*/
+
+let C=null,M=[],N=0,ME='',GROUP=false,P=[],DAYS=new Map(),LOW=null;
+let A=0,B=0,TOPI=0,HQ='',R=[],RC=-1,RLIM=300,calFor=null,bt=0,tick=false,st=0;
+const URLS=new Map(),CH=120,MAX=480;
+
+/* storage: one viewer's convenience, everything in try/catch */
+let dbp=null;
+function idb(){return dbp||=new Promise((res,rej)=>{const r=indexedDB.open('chat-reader',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('data',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function tx(stores,mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction(stores,mode);const q=fn(t);t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}
+const metaOf=c=>({id:c.id,title:c.title,me:c.me,n:c.msgs.length,first:c.msgs[0].t,last:c.msgs[c.msgs.length-1].t,at:Date.now()});
+async function saveChat(c){try{await tx(['meta','data'],'readwrite',t=>{t.objectStore('meta').put(metaOf(c));return t.objectStore('data').put({id:c.id,msgs:c.msgs})})}catch(e){}}
+async function saveMeta(c){try{await tx(['meta'],'readwrite',t=>t.objectStore('meta').put(metaOf(c)))}catch(e){}}
+async function listChats(){try{return(await tx(['meta'],'readonly',t=>t.objectStore('meta').getAll()))||[]}catch(e){return[]}}
+async function loadChat(id){try{const m=await tx(['meta'],'readonly',t=>t.objectStore('meta').get(id));const d=m&&await tx(['data'],'readonly',t=>t.objectStore('data').get(id));return d?{...m,msgs:d.msgs,file:null}:null}catch(e){return null}}
+async function delChat(id){try{await tx(['meta','data'],'readwrite',t=>{t.objectStore('meta').delete(id);return t.objectStore('data').delete(id)})}catch(e){}}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+function busy(t){const b=$('#busy');b.hidden=!t;b.textContent=t||''}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,4500)}
+
+/* opening files */
+const TITLE=/^(?:WhatsApp Chat(?: with| -)?|Чат WhatsApp(?: с| -)?|Conversa do WhatsApp com|Chat de WhatsApp con)\s*/i;
+async function openFile(file){
+  if(!file)return;
+  busy('Открываю «'+file.name+'»…');
+  await new Promise(r=>setTimeout(r,30));
+  try{
+    let title=file.name.replace(/\.(zip|txt|json)$/i,''),msgs,media=null,base='',zf=null;
+    if(/\.zip$/i.test(file.name)||/zip/.test(file.type)){
+      const ents=await zipOpen(file);
+      const js=ents.find(e=>/(^|\/)result\.json$/i.test(e.name));
+      const txt=ents.find(e=>/(^|\/)_chat\.txt$/i.test(e.name))||ents.find(e=>/\.txt$/i.test(e.name));
+      media=new Map();for(const e of ents){media.set(e.name,e);const b=e.name.split('/').pop();if(!media.has(b))media.set(b,e)}
+      busy('Распаковываю переписку…');
+      if(js){base=js.name.slice(0,js.name.lastIndexOf('/')+1);const o=JSON.parse(await(await zipBlob(file,js)).text());msgs=parseTG(o);if(o.name)title=o.name}
+      else if(txt){busy('Разбираю сообщения…');msgs=parseWA(await(await zipBlob(file,txt)).text())}
+      else throw new Error('В архиве нет файла переписки (.txt или result.json)');
+      zf=file;
+    }else if(/\.json$/i.test(file.name)||/json/.test(file.type)){
+      const o=JSON.parse(await file.text());msgs=parseTG(o);if(o.name)title=o.name;
+    }else{busy('Разбираю сообщения…');msgs=parseWA(await file.text())}
+    if(!msgs||!msgs.length)throw new Error('Не нашёл сообщений. Это точно экспорт чата?');
+    title=title.replace(TITLE,'').trim();if(/^_?chat$/i.test(title))title='';
+    msgs.sort((a,b)=>a.t-b.t);
+    const c={id:'',title,msgs,file:zf,media,base};
+    setChat(c);
+    c.id=(c.title||'Чат')+'|'+msgs[0].t+'|'+msgs.length;
+    lsSet('cr-last',c.id);saveChat(c);
+    closeSheets();busy();
+    toast('Открыто: '+msgs.length.toLocaleString('ru')+' '+plural(msgs.length,'сообщение','сообщения','сообщений'));
+  }catch(e){busy();toast(e&&e.message?e.message:'Не удалось открыть файл')}
+}
+
+/* chat setup */
+function setChat(c){
+  for(const u of URLS.values())u.then(x=>URL.revokeObjectURL(x)).catch(()=>{});
+  URLS.clear();
+  C=c;M=c.msgs;N=M.length;LOW=null;R=[];RC=-1;HQ='';calFor=null;
+  const cnt=new Map();
+  for(const m of M)if(!m.s&&!m.it)cnt.set(m.f,(cnt.get(m.f)||0)+1);
+  for(const m of M)if(m.it&&!cnt.has(m.f))m.s=1;
+  P=[...cnt.entries()].sort((a,b)=>b[1]-a[1]);
+  if(c.me==null||(c.me&&!cnt.has(c.me))){
+    const tn=norm(c.title||''),others=P.filter(p=>norm(p[0])!==tn);
+    c.me=P.length===2&&others.length===1?others[0][0]:(P.find(p=>/^(я|me|eu|yo)$/i.test(p[0]))||P[0]||[''])[0];
+  }
+  if(!c.title)c.title=P.filter(p=>p[0]!==c.me).slice(0,3).map(p=>p[0]).join(', ')||'Чат';
+  ME=c.me;GROUP=P.length>2;
+  DAYS=new Map();
+  for(let i=0;i<N;i++){const k=dk(M[i].t);M[i].d=k;if(!DAYS.has(k))DAYS.set(k,i)}
+  $('#ttl').textContent=c.title;
+  const fy=new Date(M[0].t).getFullYear(),ly=new Date(M[N-1].t).getFullYear();
+  $('#sub').textContent=N.toLocaleString('ru')+' '+plural(N,'сообщение','сообщения','сообщений')+' · '+(fy===ly?fy:fy+'–'+ly);
+  $('#demo').hidden=!c.demo;
+  const opts=P.map(p=>`<option value="${esc(p[0])}">${esc(p[0])}</option>`).join('');
+  $('#fs').innerHTML='<option value="">Все</option>'+opts;
+  $('#me').innerHTML='<option value="">Никто — все слева</option>'+opts;
+  $('#me').value=ME;
+  $('#fa').min=$('#fb').min=$('#jd').min=isoDay(M[0].t);
+  $('#fa').max=$('#fb').max=$('#jd').max=isoDay(M[N-1].t);
+  endSearch();showEnd();
+}
+const demoChat=()=>({id:'demo',title:'Марина',msgs:parseWA($('#sample').textContent),demo:1,file:null});
+
+/* rendering */
+function mediaEntry(n){if(!C.media)return null;return C.media.get(C.base+n)||C.media.get(n)||C.media.get(String(n).split('/').pop())||null}
+function getURL(n){
+  if(URLS.has(n))return URLS.get(n);
+  const en=mediaEntry(n);
+  const p=en?zipBlob(C.file,en,MIME[ext(n)]||'').then(b=>URL.createObjectURL(b)):Promise.reject(new Error('нет файла'));
+  URLS.set(n,p);return p;
+}
+function nameColor(s){let h=0;for(const ch of s)h=(h*31+ch.codePointAt(0))%360;return`light-dark(hsl(${h} 62% 33%),hsl(${h} 70% 72%))`}
+function textHTML(x,i){
+  if(!x)return'';
+  if(HQ){const L=LOW?LOW[i]:norm(x);let k=L.indexOf(HQ);
+    if(k>=0){let o='',p=0;while(k>=0){o+=esc(x.slice(p,k))+'<mark>'+esc(x.slice(k,k+HQ.length))+'</mark>';p=k+HQ.length;k=L.indexOf(HQ,p)}return o+esc(x.slice(p))}}
+  return esc(x).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+}
+function mediaHTML(m){
+  if(m.o)return'<span class="omit">Медиафайл не включён в экспорт</span>';
+  if(!m.m)return'';
+  const en=C.file&&mediaEntry(m.m),e=ext(m.m),k=esc(m.m);
+  if(!en)return`<span class="att off">${CLIP}${k}${C.file?'':' — откройте архив, чтобы увидеть'}</span>`;
+  if(IMG.has(e))return`<img class="img" data-k="${k}" alt="Фото" loading="lazy" decoding="async">`;
+  const kind=VID.has(e)?'Видео':AUD.has(e)?'Аудио':'Файл';
+  return`<button class="att" type="button" data-k="${k}" data-t="${kind}">${CLIP}${kind} · ${k} · ${size(en.us)}</button>`;
+}
+function row(i){
+  const m=M[i],p=i>0?M[i-1]:null;
+  let h=!p||p.d!==m.d?`<div class="day" data-i="${i}"><span>${dayLabel(m.t)}</span></div>`:'';
+  if(m.s)return h+`<div class="sys" data-i="${i}">${textHTML(m.x,i)}</div>`;
+  const mine=m.f===ME,first=!p||p.d!==m.d||p.f!==m.f||p.s;
+  const nm=GROUP&&!mine&&first?`<span class="nm" style="color:${nameColor(m.f)}">${esc(m.f)}</span>`:'';
+  const tx=textHTML(m.x,i);
+  return h+`<div class="m ${mine?'me':'they'}${first?' first':''}" data-i="${i}"><div class="b">${nm}${mediaHTML(m)}${tx?`<span${m.it?' class="it"':''}>${tx}</span>`:''}<span class="sp"></span><span class="tm">${hm(m.t)}</span></div></div>`;
+}
+function rows(a,b){let s='';for(let i=a;i<b;i++)s+=row(i);return s}
+function hydrate(){
+  for(const im of list.querySelectorAll('img.img:not([data-l])')){
+    im.dataset.l=1;
+    getURL(im.dataset.k).then(u=>{im.src=u}).catch(()=>{const s=document.createElement('span');s.className='att off';s.textContent='Не удалось открыть фото';im.replaceWith(s)});
+  }
+}
+function showRange(a,b){A=a;B=b;list.innerHTML=rows(a,b);hydrate()}
+function showEnd(){showRange(Math.max(0,N-CH),N);feed.scrollTop=feed.scrollHeight;updUI(true)}
+function prepend(){
+  const a=Math.max(0,A-CH),h0=feed.scrollHeight;
+  const first=list.querySelector('.day[data-i="'+A+'"]');
+  if(first&&A>0&&M[A-1].d===M[A].d)first.remove();
+  list.insertAdjacentHTML('afterbegin',rows(a,A));A=a;
+  feed.scrollTop+=feed.scrollHeight-h0;
+  if(B-A>MAX){const nb=A+MAX;for(const el of[...list.children].reverse()){if(+el.dataset.i>=nb)el.remove();else break}B=nb}
+  hydrate();
+}
+function append(){
+  const b=Math.min(N,B+CH);
+  list.insertAdjacentHTML('beforeend',rows(B,b));B=b;
+  if(B-A>MAX){const na=B-MAX,h0=feed.scrollHeight;for(const el of[...list.children]){if(+el.dataset.i<na)el.remove();else break}A=na;feed.scrollTop-=h0-feed.scrollHeight}
+  hydrate();
+}
+function jumpTo(i){
+  i=Math.max(0,Math.min(N-1,i));
+  showRange(Math.max(0,i-60),Math.min(N,i+90));
+  const el=list.querySelector(`.m[data-i="${i}"],.sys[data-i="${i}"]`);
+  if(el){el.scrollIntoView({block:'center'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}
+  updUI(true);
+}
+function redraw(){const top=feed.scrollTop;showRange(A,B);feed.scrollTop=top}
+function updUI(quiet){
+  const gap=feed.scrollHeight-feed.scrollTop-feed.clientHeight;
+  down.hidden=!(B<N||gap>900);
+  const r=feed.getBoundingClientRect();
+  const el=document.elementFromPoint(r.left+r.width/2,r.top+56);
+  const rw=el&&el.closest?el.closest('[data-i]'):null;
+  if(rw)TOPI=+rw.dataset.i;
+  if(N&&M[TOPI])badge.textContent=dayLabel(M[TOPI].t);
+  if(quiet)return;
+  badge.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>badge.classList.remove('on'),1600);
+}
+feed.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;
+  const s=feed.scrollTop,gap=feed.scrollHeight-s-feed.clientHeight;
+  if(s<1200&&A>0)prepend();else if(gap<1200&&B<N)append();
+  updUI();
+})},{passive:true});
+down.onclick=()=>showEnd();
+badge.onclick=()=>openCal(M[TOPI]);
+
+list.addEventListener('click',e=>{
+  const im=e.target.closest('img.img');
+  if(im&&im.src){const v=$('#view');v.querySelector('img').src=im.src;v.hidden=false;return}
+  const at=e.target.closest('button.att');if(!at)return;
+  const k=at.dataset.k,t=at.dataset.t;at.disabled=true;
+  getURL(k).then(u=>{let el;
+    if(t==='Видео'){el=document.createElement('video');el.className='vid';el.controls=true;el.playsInline=true;el.src=u}
+    else if(t==='Аудио'){el=document.createElement('audio');el.controls=true;el.src=u;el.onerror=()=>toast('Safari не воспроизводит этот формат аудио')}
+    else{el=document.createElement('a');el.className='att';el.href=u;el.target='_blank';el.rel='noopener';el.textContent='Открыть '+k}
+    at.replaceWith(el);
+  }).catch(()=>{at.disabled=false;toast('Не удалось достать файл из архива')});
+});
+$('#view').onclick=()=>{$('#view').hidden=true};
+
+/* search */
+function lb(t){let lo=0,hi=N;while(lo<hi){const m=(lo+hi)>>1;if(M[m].t<t)lo=m+1;else hi=m}return lo}
+function runSearch(){
+  const q=norm($('#q').value.trim()),fs=$('#fs').value,fa=$('#fa').value,fb=$('#fb').value;
+  HQ=q;R=[];RLIM=300;
+  if(q||fs||fa||fb){
+    if(q&&!LOW)LOW=M.map(m=>norm(m.x||''));
+    const a=fa?dayStart(fa):-Infinity,b=fb?dayStart(fb)+864e5:Infinity;
+    for(let i=fa?lb(a):0;i<N;i++){
+      const m=M[i];if(m.t>=b)break;
+      if(m.s&&!q)continue;if(fs&&m.f!==fs)continue;if(q&&!LOW[i].includes(q))continue;
+      R.push(i);
+    }
+  }
+  RC=R.length-1;renderRes();$('#res').hidden=false;$('#nav').hidden=true;redraw();
+}
+function snip(m){
+  const x=m.x||(m.m?'Вложение: '+m.m:m.o?'Медиафайл не включён в экспорт':'');
+  if(!HQ)return esc(x.slice(0,160));
+  const L=norm(x),k=L.indexOf(HQ);if(k<0)return esc(x.slice(0,160));
+  const s=Math.max(0,k-40);
+  return(s>0?'…':'')+esc(x.slice(s,k))+'<mark>'+esc(x.slice(k,k+HQ.length))+'</mark>'+esc(x.slice(k+HQ.length,k+HQ.length+120));
+}
+function renderRes(){
+  const n=R.length,f=HQ||$('#fs').value||$('#fa').value||$('#fb').value;
+  $('#rcount').textContent=!f?'Введите слово или задайте автора и даты в фильтрах':n?'Найдено: '+n.toLocaleString('ru')+' '+plural(n,'сообщение','сообщения','сообщений')+'. Сначала новые':'Ничего не найдено';
+  let s='';
+  for(let j=n-1;j>=Math.max(0,n-RLIM);j--){const m=M[R[j]];
+    s+=`<button class="ri" type="button" data-j="${j}"><span class="rh"><b>${esc(m.f||'Служебное')}</b><span>${dmy(m.t)} ${hm(m.t)}</span></span><span class="rx">${snip(m)}</span></button>`}
+  if(n>RLIM)s+='<button class="btn more" type="button" id="rmore">Показать ещё</button>';
+  $('#rl').innerHTML=s;
+}
+function pick(j){RC=j;$('#res').hidden=true;$('#nav').hidden=false;$('#navc').textContent=(j+1).toLocaleString('ru')+' из '+R.length.toLocaleString('ru');jumpTo(R[j])}
+$('#rl').addEventListener('click',e=>{
+  if(e.target.id==='rmore'){RLIM+=300;renderRes();return}
+  const b=e.target.closest('.ri');if(b){$('#q').blur();pick(+b.dataset.j)}
+});
+$('#nUp').onclick=()=>{if(RC>0)pick(RC-1)};
+$('#nDn').onclick=()=>{if(RC<R.length-1)pick(RC+1)};
+$('#nList').onclick=()=>{$('#res').hidden=false;$('#nav').hidden=true};
+let qt=0;
+$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(runSearch,250)});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();clearTimeout(qt);runSearch();$('#q').blur()});
+for(const id of['#fs','#fa','#fb'])$(id).addEventListener('change',runSearch);
+$('#fReset').onclick=()=>{$('#fs').value='';$('#fa').value='';$('#fb').value='';runSearch()};
+$('#bFilt').onclick=()=>{const f=$('#filt');f.hidden=!f.hidden;$('#bFilt').setAttribute('aria-expanded',String(!f.hidden))};
+function startSearch(){body.classList.add('srch');$('#res').hidden=false;renderRes();$('#q').focus()}
+function endSearch(){body.classList.remove('srch');$('#q').value='';$('#fs').value='';$('#fa').value='';$('#fb').value='';$('#filt').hidden=true;$('#nav').hidden=true;$('#res').hidden=true;HQ='';R=[];RC=-1}
+$('#bSearch').onclick=startSearch;
+$('#bBack').onclick=()=>{endSearch();redraw()};
+
+/* calendar */
+const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<small>${d}</small>`).join('');
+function buildCal(){
+  const cnt=new Map();for(const m of M)if(!m.s)cnt.set(m.d,(cnt.get(m.d)||0)+1);
+  const vals=[...cnt.values()].sort((a,b)=>a-b),q=p=>vals[Math.floor((vals.length-1)*p)]||1,th=[q(.25),q(.5),q(.75),q(.92)];
+  const total=vals.reduce((a,b)=>a+b,0),top=P.slice(0,8),mx=top.length?top[0][1]:1;
+  const busiest=[...cnt.entries()].sort((a,b)=>b[1]-a[1])[0];
+  const bd=busiest?new Date(Math.floor(busiest[0]/1e4),Math.floor(busiest[0]/100)%100-1,busiest[0]%100).getTime():0;
+  $('#stats').innerHTML=`<div class="kp"><div><b>${total.toLocaleString('ru')}</b>сообщений</div><div><b>${cnt.size.toLocaleString('ru')}</b>${plural(cnt.size,'день','дня','дней')} с перепиской</div>${busiest?`<div><b>${busiest[1].toLocaleString('ru')}</b>максимум за день, ${dmy(bd)}</div>`:''}</div><p class="note">С ${dmy(M[0].t)} по ${dmy(M[N-1].t)}</p><div class="st">${top.map(p=>`<span>${esc(p[0])}</span><i style="width:${Math.max(2,p[1]/mx*100)}%"></i><b>${p[1].toLocaleString('ru')}</b>`).join('')}</div>`;
+  const f=new Date(M[0].t),l=new Date(M[N-1].t);let y=l.getFullYear(),mo=l.getMonth(),s='';
+  while(y>f.getFullYear()||(y===f.getFullYear()&&mo>=f.getMonth())){
+    const days=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7;let tot=0,cells='<i></i>'.repeat(off);
+    for(let d=1;d<=days;d++){const key=y*10000+(mo+1)*100+d,c=cnt.get(key)||0;tot+=c;
+      cells+=c?`<button class="d l${1+th.filter(t=>c>t).length}" type="button" data-k="${key}" aria-label="${d}: ${c} ${plural(c,'сообщение','сообщения','сообщений')}">${d}</button>`:`<i class="d">${d}</i>`}
+    if(tot)s+=`<section class="mo" data-m="${y*100+mo+1}"><h3>${cap(noG(fMon.format(new Date(y,mo,1))))}<span>${tot.toLocaleString('ru')}</span></h3><div class="g">${WD}${cells}</div></section>`;
+    if(--mo<0){mo=11;y--}
+  }
+  $('#months').innerHTML=s;calFor=C;
+}
+function openCal(m){
+  if(calFor!==C)buildCal();
+  $('#cal').hidden=false;
+  const sb=$('#cal .sbody');sb.scrollTop=0;
+  if(m){$('#jd').value=isoDay(m.t);const d=new Date(m.t),sec=$(`.mo[data-m="${d.getFullYear()*100+d.getMonth()+1}"]`);if(sec)sb.scrollTop=sec.offsetTop-sb.offsetTop-8}
+}
+$('#months').addEventListener('click',e=>{const b=e.target.closest('button.d');if(!b)return;closeSheets();jumpTo(DAYS.get(+b.dataset.k))});
+$('#jform').addEventListener('submit',e=>{e.preventDefault();const v=$('#jd').value;if(!v)return;closeSheets();jumpTo(Math.min(N-1,lb(dayStart(v))))});
+$('#bCal').onclick=()=>openCal(M[TOPI]);
+
+/* chats sheet */
+async function renderSaved(){
+  const all=(await listChats()).sort((a,b)=>b.at-a.at);
+  $('#saved').innerHTML=all.length?all.map(c=>`<div class="ch"><button class="o" type="button" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><span>${c.n.toLocaleString('ru')} ${plural(c.n,'сообщение','сообщения','сообщений')} · ${dmy(c.first)} – ${dmy(c.last)}</span>${C&&C.id===c.id?' <span class="cur">открыт</span>':''}</button><button class="lnk" type="button" data-del="${esc(c.id)}">Удалить</button></div>`).join(''):'<p class="empty">Пока ничего. Открытые чаты появятся здесь и будут доступны без повторной загрузки.</p>';
+}
+$('#saved').addEventListener('click',async e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Точно удалить?';return}
+    const id=del.dataset.del;await delChat(id);if(C&&C.id===id){lsSet('cr-last','demo');setChat(demoChat())}renderSaved();return}
+  const o=e.target.closest('[data-id]');if(!o)return;
+  if(C&&C.id===o.dataset.id){closeSheets();return}
+  busy('Открываю…');const c=await loadChat(o.dataset.id);busy();
+  if(c){setChat(c);lsSet('cr-last',c.id);closeSheets()}else toast('Не удалось открыть сохранённый чат');
+});
+$('#me').addEventListener('change',()=>{C.me=ME=$('#me').value;if(!C.demo)saveMeta(C);redraw()});
+$('#bChats').onclick=()=>{$('#chats').hidden=false;renderSaved()};
+const pickFile=()=>$('#file').click();
+$('#bOpen1').onclick=pickFile;$('#bOpen2').onclick=pickFile;
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';openFile(f)});
+function closeSheets(){$('#cal').hidden=true;$('#chats').hidden=true}
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=closeSheets;
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#view').hidden)$('#view').hidden=true;else if(!$('#cal').hidden||!$('#chats').hidden)closeSheets();else if(body.classList.contains('srch')){endSearch();redraw()}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)openFile(f)});
+
+/* boot and restore after an update */
+async function start(data){
+  data=data||{};
+  let c=null;const id=data.id||lsGet('cr-last');
+  if(id&&id!=='demo')c=await loadChat(id);
+  setChat(c||demoChat());
+  if(data.at!=null&&data.at<N)jumpTo(data.at);
+}
+window.claude?.hot?.snapshot?.(()=>({id:C&&C.id,at:TOPI}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
